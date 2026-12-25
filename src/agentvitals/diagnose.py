@@ -40,11 +40,9 @@ def loops(run, spans):
         # Model calls between the first repeat and the last one paid for no new information.
         cost = None
         if same:
-            between = [
-                s for s in spans
-                if s["kind"] == "llm" and g[1]["started"] <= s["started"] <= g[-1]["started"]
-            ]
-            cost = sum(s["cost"] or 0 for s in between) or None
+            # Position, not time: a coarse clock can give neighbouring steps the same start.
+            between = spans[spans.index(g[1]):spans.index(g[-1])]
+            cost = sum(s["cost"] or 0 for s in between if s["kind"] == "llm") or None
         yield _finding(
             "loop", "critical" if same else "warning",
             f"{name} was called {len(g)} times with the same input",

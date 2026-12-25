@@ -52,6 +52,8 @@ with agentvitals.run("my-agent", question):
 
 Then run `agentvitals ui`. Runs show up while they are still going, and **Save report** turns any run, eval or comparison into one HTML file you can send to someone.
 
+![The runs page: cost per day, problems grouped by kind, and every run](docs/runs.png)
+
 ## Stop runaway agents
 
 ```python

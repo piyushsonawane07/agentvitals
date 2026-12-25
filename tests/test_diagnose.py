@@ -23,6 +23,7 @@ def test_healthy_run_has_no_findings(tracer, only_run):
 
 
 def test_loop_cost_counts_only_the_calls_after_the_first(tracer, only_run):
+    tracer.clock = lambda: 1_790_000_000.0  # like Windows, where many steps share one clock tick
     with tracer.run("a"):
         for _ in range(4):
             llm(tracer, 1000, 0)

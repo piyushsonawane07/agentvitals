@@ -42,7 +42,7 @@ def test_every_view(get, demo):
     runs = json.loads(get("/api/runs")[1])["runs"]
     evals = json.loads(get("/api/evals")[1])["evals"]
     assert len(runs) == 20 and len(json.loads(get("/api/runs/all")[1])["runs"]) == 60
-    assert {r["worst"]["title"] for r in runs if r["worst"]} >= {"get_order was called 8 times with the same input", "issue_refund failed 4 times"}
+    assert {r["findings"][0]["title"] for r in runs if r["findings"]} >= {"get_order was called 8 times with the same input", "issue_refund failed 4 times"}
     a, b = runs[0]["id"], runs[1]["id"]
     for path in (f"run/{a}", f"diff/{a}/{b}", f"eval/{evals[0]['id']}", f"compare/{evals[1]['id']}/{evals[0]['id']}"):
         assert get("/api/" + path)[0] == 200

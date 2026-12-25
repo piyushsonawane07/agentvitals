@@ -1,4 +1,4 @@
-"""The local web app, and the single-file reports saved from it. Both are web/app.html: the
+"""The local web app, and the single-file reports saved from it. Both are the page in web/: the
 server answers its requests, and a report carries its data inside the file."""
 
 from __future__ import annotations
@@ -19,25 +19,27 @@ def _brief(e: dict) -> dict:
     return {k: v for k, v in e.items() if k != "items"} | {"summary": summarize(e)}
 
 
-_verdicts: dict[tuple[str, str], dict | None] = {}
+_seen: dict[tuple[str, str], list[dict]] = {}
 
 
-def _worst(store: Store, run: dict) -> dict | None:
-    """The most serious finding of a run. A finished run can't change, so it's kept."""
+def _problems(store: Store, run: dict) -> list[dict]:
+    """A run's findings without the tips, worst first. A finished run can't change, so they're kept."""
     key = (str(store.path), run["id"])
-    if key in _verdicts:
-        return _verdicts[key]
-    found = [f for f in diagnose(store.run(run["id"])) if f["severity"] != "info"]
-    worst = {"severity": found[0]["severity"], "title": found[0]["title"], "more": len(found) - 1} if found else None
+    if key in _seen:
+        return _seen[key]
+    found = [
+        {k: f[k] for k in ("rule", "severity", "title", "cost")}
+        for f in diagnose(store.run(run["id"])) if f["severity"] != "info"
+    ]
     if run["ended"]:
-        _verdicts[key] = worst
-    return worst
+        _seen[key] = found
+    return found
 
 
 def view(store: Store, parts: list[str]) -> dict:
     match parts:
         case ["runs", *rest] if rest in ([], ["all"]):
-            runs = [r | {"worst": _worst(store, r)} for r in store.runs(evals=bool(rest))]
+            runs = [r | {"findings": _problems(store, r)} for r in store.runs(evals=bool(rest))]
             return {"view": "runs", "runs": runs, "db": str(store.path)}
         case ["run", id]:
             run = store.run(id)
@@ -60,7 +62,9 @@ def view(store: Store, parts: list[str]) -> dict:
 
 
 def page(data: dict | None = None) -> str:
-    html = files("agentvitals").joinpath("web/app.html").read_text(encoding="utf-8")
+    web = files("agentvitals").joinpath("web")
+    html, css, js = (web.joinpath(f"app.{x}").read_text(encoding="utf-8") for x in ("html", "css", "js"))
+    html = html.replace("/*CSS*/", css).replace("/*JS*/", js)
     if data is None:
         return html
     # "<" is escaped so that recorded text can't close the script element it sits in.
