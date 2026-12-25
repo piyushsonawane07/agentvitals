@@ -1,0 +1,9 @@
+{"id": "hours", "question": "When does the library open on weekdays?", "facts": ["opens at 9 am on weekdays"]}
+{"id": "sunday", "question": "Is the library closed on Sundays?", "facts": ["closed on Sundays"]}
+{"id": "limit", "question": "How many books can members borrow at a time?", "facts": ["up to 12 books at a time"]}
+{"id": "loan", "question": "How many weeks does each loan last?", "facts": ["Each loan lasts 3 weeks"]}
+{"id": "renew", "question": "How often can a loan be renewed?", "facts": ["renewed twice"]}
+{"id": "fine", "question": "What do late books cost per day?", "facts": ["20 cents per day", "maximum of $5 per book"]}
+{"id": "rooms", "question": "How far ahead can meeting rooms be booked?", "facts": ["booked 14 days ahead"]}
+{"id": "colour", "question": "What does colour printing cost?", "facts": ["40 cents in colour"]}
+{"id": "copy", "question": "How much for a photocopy?", "facts": ["10 cents per page"]}

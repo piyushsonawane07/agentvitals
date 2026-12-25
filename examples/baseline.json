@@ -1,0 +1,394 @@
+{
+ "id": "557cc4868e7e",
+ "name": "library",
+ "created": 1798190304.1578236,
+ "judge": "lexical",
+ "dataset": "examples/questions.jsonl",
+ "items": [
+  {
+   "id": "hours",
+   "question": "When does the library open on weekdays?",
+   "expected": [
+    "opens at 9 am on weekdays"
+   ],
+   "run_id": "544c5c1b5c77",
+   "seconds": 0.004523277282714844,
+   "cost": 0.0,
+   "answer": "The library opens at 9 am on weekdays and 10 am on Saturdays. It is closed on Sundays.",
+   "contexts": [
+    "The library opens at 9 am on weekdays and 10 am on Saturdays. It is closed on Sundays.",
+    "A loan can be renewed twice, unless another member has reserved the book."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "The library opens at 9 am on weekdays and 10 am on Saturdays.",
+     "verdict": "supported",
+     "quote": "The library opens at 9 am on weekdays and 10 am on Saturdays.",
+     "quote_ok": true
+    },
+    {
+     "text": "It is closed on Sundays.",
+     "verdict": "supported",
+     "quote": "It is closed on Sundays.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "opens at 9 am on weekdays",
+     "in_answer": true,
+     "quote": "The library opens at 9 am on weekdays and 10 am on Saturdays.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "sunday",
+   "question": "Is the library closed on Sundays?",
+   "expected": [
+    "closed on Sundays"
+   ],
+   "run_id": "5e322318213f",
+   "seconds": 0.003917217254638672,
+   "cost": 0.0,
+   "answer": "It is closed on Sundays. The library opens at 9 am on weekdays and 10 am on Saturdays.",
+   "contexts": [
+    "The library opens at 9 am on weekdays and 10 am on Saturdays. It is closed on Sundays.",
+    "A loan can be renewed twice, unless another member has reserved the book."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "It is closed on Sundays.",
+     "verdict": "supported",
+     "quote": "It is closed on Sundays.",
+     "quote_ok": true
+    },
+    {
+     "text": "The library opens at 9 am on weekdays and 10 am on Saturdays.",
+     "verdict": "supported",
+     "quote": "The library opens at 9 am on weekdays and 10 am on Saturdays.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "closed on Sundays",
+     "in_answer": true,
+     "quote": "It is closed on Sundays.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "limit",
+   "question": "How many books can members borrow at a time?",
+   "expected": [
+    "up to 12 books at a time"
+   ],
+   "run_id": "8350adc9c79f",
+   "seconds": 0.0035924911499023438,
+   "cost": 0.0,
+   "answer": "Members can borrow up to 12 books at a time. A loan can be renewed twice, unless another member has reserved the book.",
+   "contexts": [
+    "Members can borrow up to 12 books at a time. Each loan lasts 3 weeks.",
+    "A loan can be renewed twice, unless another member has reserved the book."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "Members can borrow up to 12 books at a time.",
+     "verdict": "supported",
+     "quote": "Members can borrow up to 12 books at a time.",
+     "quote_ok": true
+    },
+    {
+     "text": "A loan can be renewed twice, unless another member has reserved the book.",
+     "verdict": "supported",
+     "quote": "A loan can be renewed twice, unless another member has reserved the book.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "up to 12 books at a time",
+     "in_answer": true,
+     "quote": "Members can borrow up to 12 books at a time.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "loan",
+   "question": "How many weeks does each loan last?",
+   "expected": [
+    "Each loan lasts 3 weeks"
+   ],
+   "run_id": "188b85a2a6b7",
+   "seconds": 0.0038814544677734375,
+   "cost": 0.0,
+   "answer": "Each loan lasts 3 weeks. A loan can be renewed twice, unless another member has reserved the book.",
+   "contexts": [
+    "Members can borrow up to 12 books at a time. Each loan lasts 3 weeks.",
+    "A loan can be renewed twice, unless another member has reserved the book."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "Each loan lasts 3 weeks.",
+     "verdict": "supported",
+     "quote": "Each loan lasts 3 weeks.",
+     "quote_ok": true
+    },
+    {
+     "text": "A loan can be renewed twice, unless another member has reserved the book.",
+     "verdict": "supported",
+     "quote": "A loan can be renewed twice, unless another member has reserved the book.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "Each loan lasts 3 weeks",
+     "in_answer": true,
+     "quote": "Each loan lasts 3 weeks.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "renew",
+   "question": "How often can a loan be renewed?",
+   "expected": [
+    "renewed twice"
+   ],
+   "run_id": "095132f7c193",
+   "seconds": 0.00045990943908691406,
+   "cost": 0.0,
+   "answer": "A loan can be renewed twice, unless another member has reserved the book. Members can borrow up to 12 books at a time.",
+   "contexts": [
+    "A loan can be renewed twice, unless another member has reserved the book.",
+    "Members can borrow up to 12 books at a time. Each loan lasts 3 weeks."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "A loan can be renewed twice, unless another member has reserved the book.",
+     "verdict": "supported",
+     "quote": "A loan can be renewed twice, unless another member has reserved the book.",
+     "quote_ok": true
+    },
+    {
+     "text": "Members can borrow up to 12 books at a time.",
+     "verdict": "supported",
+     "quote": "Members can borrow up to 12 books at a time.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "renewed twice",
+     "in_answer": true,
+     "quote": "A loan can be renewed twice, unless another member has reserved the book.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "fine",
+   "question": "What do late books cost per day?",
+   "expected": [
+    "20 cents per day",
+    "maximum of $5 per book"
+   ],
+   "run_id": "500cfa82c11e",
+   "seconds": 0.0012886524200439453,
+   "cost": 0.0,
+   "answer": "Late books cost 20 cents per day, up to a maximum of $5 per book. Printing costs 10 cents per page in black and white, and 40 cents in colour.",
+   "contexts": [
+    "Late books cost 20 cents per day, up to a maximum of $5 per book.",
+    "Printing costs 10 cents per page in black and white, and 40 cents in colour."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "Late books cost 20 cents per day, up to a maximum of $5 per book.",
+     "verdict": "supported",
+     "quote": "Late books cost 20 cents per day, up to a maximum of $5 per book.",
+     "quote_ok": true
+    },
+    {
+     "text": "Printing costs 10 cents per page in black and white, and 40 cents in colour.",
+     "verdict": "supported",
+     "quote": "Printing costs 10 cents per page in black and white, and 40 cents in colour.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "20 cents per day",
+     "in_answer": true,
+     "quote": "Late books cost 20 cents per day, up to a maximum of $5 per book.",
+     "in_context": true
+    },
+    {
+     "text": "maximum of $5 per book",
+     "in_answer": true,
+     "quote": "Late books cost 20 cents per day, up to a maximum of $5 per book.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "rooms",
+   "question": "How far ahead can meeting rooms be booked?",
+   "expected": [
+    "booked 14 days ahead"
+   ],
+   "run_id": "9c04a97d362d",
+   "seconds": 0.0004191398620605469,
+   "cost": 0.0,
+   "answer": "Meeting rooms are free for members and can be booked 14 days ahead. A loan can be renewed twice, unless another member has reserved the book.",
+   "contexts": [
+    "Meeting rooms are free for members and can be booked 14 days ahead.",
+    "A loan can be renewed twice, unless another member has reserved the book."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "Meeting rooms are free for members and can be booked 14 days ahead.",
+     "verdict": "supported",
+     "quote": "Meeting rooms are free for members and can be booked 14 days ahead.",
+     "quote_ok": true
+    },
+    {
+     "text": "A loan can be renewed twice, unless another member has reserved the book.",
+     "verdict": "supported",
+     "quote": "A loan can be renewed twice, unless another member has reserved the book.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "booked 14 days ahead",
+     "in_answer": true,
+     "quote": "Meeting rooms are free for members and can be booked 14 days ahead.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "colour",
+   "question": "What does colour printing cost?",
+   "expected": [
+    "40 cents in colour"
+   ],
+   "run_id": "6459ce39d362",
+   "seconds": 0.00041866302490234375,
+   "cost": 0.0,
+   "answer": "Printing costs 10 cents per page in black and white, and 40 cents in colour. Late books cost 20 cents per day, up to a maximum of $5 per book.",
+   "contexts": [
+    "Printing costs 10 cents per page in black and white, and 40 cents in colour.",
+    "Late books cost 20 cents per day, up to a maximum of $5 per book."
+   ],
+   "cause": "ok",
+   "faithfulness": 1.0,
+   "context_recall": 1.0,
+   "completeness": 1.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "Printing costs 10 cents per page in black and white, and 40 cents in colour.",
+     "verdict": "supported",
+     "quote": "Printing costs 10 cents per page in black and white, and 40 cents in colour.",
+     "quote_ok": true
+    },
+    {
+     "text": "Late books cost 20 cents per day, up to a maximum of $5 per book.",
+     "verdict": "supported",
+     "quote": "Late books cost 20 cents per day, up to a maximum of $5 per book.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "40 cents in colour",
+     "in_answer": true,
+     "quote": "Printing costs 10 cents per page in black and white, and 40 cents in colour.",
+     "in_context": true
+    }
+   ]
+  },
+  {
+   "id": "copy",
+   "question": "How much for a photocopy?",
+   "expected": [
+    "10 cents per page"
+   ],
+   "run_id": "5f03879b251a",
+   "seconds": 0.0003972053527832031,
+   "cost": 0.0,
+   "answer": "Members can borrow up to 12 books at a time. A loan can be renewed twice, unless another member has reserved the book.",
+   "contexts": [
+    "Members can borrow up to 12 books at a time. Each loan lasts 3 weeks.",
+    "A loan can be renewed twice, unless another member has reserved the book."
+   ],
+   "cause": "retrieval",
+   "faithfulness": 1.0,
+   "context_recall": 0.0,
+   "completeness": 0.0,
+   "unsupported": 0,
+   "claims": [
+    {
+     "text": "Members can borrow up to 12 books at a time.",
+     "verdict": "supported",
+     "quote": "Members can borrow up to 12 books at a time.",
+     "quote_ok": true
+    },
+    {
+     "text": "A loan can be renewed twice, unless another member has reserved the book.",
+     "verdict": "supported",
+     "quote": "A loan can be renewed twice, unless another member has reserved the book.",
+     "quote_ok": true
+    }
+   ],
+   "facts": [
+    {
+     "text": "10 cents per page",
+     "in_answer": false,
+     "quote": "",
+     "in_context": false
+    }
+   ]
+  }
+ ]
+}
