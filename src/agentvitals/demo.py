@@ -11,23 +11,12 @@ import random
 import time
 from collections import Counter
 
+from . import usecases
 from .evals import run_eval
-from .guard import Guard, RunStopped
 from .judge import LexicalJudge, sentences, words
 from .store import Store
 from .tracer import Tracer
-
-
-class Clock:
-    def __init__(self, now: float):
-        self.now = now
-
-    def __call__(self) -> float:
-        return self.now
-
-    def sleep(self, seconds: float) -> None:
-        self.now += seconds
-
+from .usecases import DAY, ORDER, SUPPORT, Agent, Clock
 
 HANDBOOK = {
     "returns": "Customers can return any unused item within 30 days of delivery. Returned items must be in their original packaging. Sale items can only be exchanged, not refunded.",
@@ -117,114 +106,31 @@ def make_bot(t: Tracer, clock: Clock, k: int, slips: bool):
     return answer
 
 
-ORDER = {"order": "KL-20417", "status": "packed", "carrier": None, "note": "tracking not assigned yet"}
-SYSTEM = "You are the support agent for Kestrel Lamps. Look things up before you answer. " * 12
-
-
-class Agent:
-    """A scripted support agent that keeps a growing message history, as real ones do."""
-
-    def __init__(self, t: Tracer, clock: Clock, rng: random.Random, model="claude-sonnet-5-6"):
-        self.t, self.clock, self.rng, self.model = t, clock, rng, model
-        self.messages = [{"role": "system", "content": SYSTEM}]
-        self.size = 1400
-        self.before = 0
-
-    def think(self, reply, out=120, stop="end_turn", cached=True):
-        with self.t.span("plan", "llm", {"messages": self.messages}, model=self.model) as s:
-            self.clock.sleep(self.rng.uniform(1.1, 2.6))
-            s.set_output(reply)
-            read = self.before if cached else 0
-            s.set_usage(self.size, out, cache_read=read,
-                        cache_write=self.size - read if cached else 0, model=self.model)
-            s.set(stop_reason=stop)
-        self.before = self.size
-        self.add("assistant", reply, out)
-
-    def tool(self, name, args, result, seconds=0.4, tokens=250, kind="tool"):
-        try:
-            with self.t.span(name, kind, args) as s:
-                self.clock.sleep(seconds)
-                if isinstance(result, Exception):
-                    raise result
-                s.set_output(result)
-        except TimeoutError:
-            result = f"error: {result}"
-        self.add("tool", result, tokens)
-
-    def add(self, role, content, tokens):
-        self.messages = [*self.messages, {"role": role, "content": content}]
-        self.size += tokens
-
-
 def build(store: Store, now: float | None = None) -> None:
     now = now or time.time()
     rng = random.Random(7)
     clock = Clock(now)
     t = Tracer(store, clock=clock)
-    day = 86400
 
     topics = ["Where is my order?", "Change my delivery address", "Is the Kestrel Mini in stock?",
               "I was charged twice", "Can I swap the lamp colour?"]
     for i in range(16):
-        clock.now = now - 6.4 * day + i * 0.37 * day
+        clock.now = now - 6.4 * DAY + i * 0.37 * DAY
         q = topics[i % len(topics)]
-        with t.run("support-agent", q, tags=["v1"]) as r:
-            a = Agent(t, clock, rng)
-            a.add("user", q, 40)
+        with t.run("support-agent", q, tags=["live"]) as r:
+            a = Agent(t, clock, rng, SUPPORT, q)
             a.think("Let me look up the order.", 60)
             a.tool("get_order", {"customer": f"C{100 + i}"}, {**ORDER, "status": "shipped"})
             a.tool("search_handbook", q, search(q, 2) or search("order shipping", 2), 0.15, 300, "retriever")
             a.think("Your order has shipped and should arrive in 4 to 6 business days.", rng.randint(90, 260))
             r.set_output("Your order has shipped and should arrive in 4 to 6 business days.")
 
-    def looping(guard, calls):
-        q = "What's the tracking number for order KL-20417?"
-        with t.run("support-agent", q, tags=["v2"], guard=guard) as r:
-            a = Agent(t, clock, rng)
-            a.add("user", q, 40)
-            for _ in range(calls):
-                a.think("I'll check the order for a tracking number.", 80, cached=False)
-                a.tool("get_order", {"order": "KL-20417"}, ORDER, 0.5, 1100)
-            a.think("There's no tracking number yet. The order is packed and will ship soon.", 140, cached=False)
-            r.set_output("There's no tracking number yet. The order is packed and will ship soon.")
-
-    clock.now = now - 0.30 * day
-    looping(None, 8)
-    clock.now = now - 0.22 * day
-    try:
-        looping(Guard(max_repeats=2), 8)
-    except RunStopped:
-        pass
-
-    clock.now = now - 0.15 * day
-    q = "Please refund order KL-19902"
-    with t.run("support-agent", q, tags=["v2"]) as r:
-        a = Agent(t, clock, rng)
-        a.add("user", q, 40)
-        a.think("I'll issue the refund.", 60)
-        for wait in (2, 2, 2, 2):
-            a.tool("issue_refund", {"order": "KL-19902", "try": len(a.messages)}, TimeoutError("payments API did not answer in 2 s"), wait, 60)
-        a.think("Your refund is on its way.", 50)
-        r.set_output("Your refund is on its way.")
-
-    clock.now = now - 0.05 * day
-    q = "Write a care guide for the Kestrel Heron floor lamp"
-    with t.run("support-agent", q, tags=["v2"]) as r:
-        a = Agent(t, clock, rng)
-        a.add("user", q, 40)
-        a.think("I'll search the handbook.", 50)
-        a.tool("search_handbook", "zzz heron", [], 0.1, 20, "retriever")
-        text = "Care guide for the Kestrel Heron. 1. Dust the shade weekly with a dry cloth. 2. Use bulbs of at most 60 watts. 3. When you move the lamp, always"
-        a.think(text, 1024, stop="max_tokens")
-        r.set_output(text)
+    usecases.build(t, clock, now)
 
     rows = [{"id": f"q{i:02}", "question": q, "facts": f} for i, (q, f) in enumerate(QUESTIONS, 1)]
     for name, k, slips, ago in (("handbook-v1", 1, True, 0.12), ("handbook-v2", 3, False, 0.02)):
-        clock.now = now - ago * day
+        clock.now = now - ago * DAY
         e = run_eval(rows, LexicalJudge(), name, target=make_bot(t, clock, k, slips), tracer=t,
                      dataset="handbook questions (sample data)", workers=1)
         e["created"] = clock.now
         store.save_eval(e)
-
-

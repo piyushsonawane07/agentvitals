@@ -13,6 +13,7 @@ from urllib.parse import unquote
 from .diagnose import by_step, diagnose, diff
 from .evals import DataError, compare, summarize
 from .store import NotFound, Store
+from .usecases import listing
 
 
 def _brief(e: dict) -> dict:
@@ -41,6 +42,12 @@ def view(store: Store, parts: list[str]) -> dict:
         case ["runs", *rest] if rest in ([], ["all"]):
             runs = [r | {"findings": _problems(store, r)} for r in store.runs(evals=bool(rest))]
             return {"view": "runs", "runs": runs, "db": str(store.path)}
+        case ["usecases"]:
+            cases = listing(store)
+            for c in cases:
+                for side in ("before", "after"):
+                    c[side] = _brief(c[side]) if c["kind"] == "eval" else c[side] | {"findings": _problems(store, c[side])}
+            return {"view": "usecases", "cases": cases, "db": str(store.path)}
         case ["run", id]:
             run = store.run(id)
             return {"view": "run", "run": run, "findings": diagnose(run), "steps": by_step(run)}
@@ -99,7 +106,7 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             if parts[0] == "api":
                 return self._send(200, "application/json", json.dumps(view(self.store, parts[1:])))
-            if parts[0] == "report" and parts[1:2] not in (["runs"], ["evals"]):
+            if parts[0] == "report" and parts[1:2] not in (["runs"], ["evals"], ["usecases"]):
                 data = view(self.store, parts[1:])
                 return self._send(200, "text/html", page(data), {
                     "Content-Disposition": f'attachment; filename="{file_name(data)}"'})

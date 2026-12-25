@@ -22,7 +22,7 @@ function tip(e, text) {
   t.style.top = Math.max(4, e.clientY - t.offsetHeight - 10) + "px";
 }
 const ICON = {
-  runs: "M4 6h16M4 12h10M4 18h13", evals: "M4 12l5 5L20 6", save: "M12 4v11m-5-5l5 5 5-5M5 20h14",
+  runs: "M4 6h16M4 12h10M4 18h13", usecases: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", evals: "M4 12l5 5L20 6", save: "M12 4v11m-5-5l5 5 5-5M5 20h14",
   llm: "M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.800-2.200z", tool: "M14.500 6.500a4 4 0 0 0-5.300 5L4 16.700 7.300 20l5.200-5.200a4 4 0 0 0 5-5.300L15 12l-3-3z",
   retriever: "M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20", step: "M8 5l7 7-7 7",
   loop: "M5 12a7 7 0 0 1 12-5l2 2m0-5v5h-5M19 12a7 7 0 0 1-12 5l-2-2m0 5v-5h5", fail: "M6 6l12 12M18 6L6 18", grow: "M4 19h16M6 15v1M11 11v5M16 5v11",
@@ -91,7 +91,7 @@ const views = {
         .sort((a, b) => (v(b) - v(a)) * (ui.down ? 1 : -1));
       body.replaceChildren(...shown.map(r => goRow("run/" + r.id, [
         tick(r.id, compare, r.name),
-        h("td", 0, h("a", {href: "#/run/" + r.id}, r.name), " ", r.tags.filter(t => t !== "eval").map(t => [h("span.tag", 0, t), " "]), h("div.soft.cut", 0, r.input || "")),
+        h("td", 0, h("a", {href: "#/run/" + r.id}, r.name), " ", r.tags.filter(t => t !== "eval" && t !== "usecase").map(t => [h("span.tag", 0, t), " "]), h("div.soft.cut", 0, r.input || "")),
         h("td", 0, status(r.status)),
         h("td", 0, r.findings.length ? [h("span", {style: `color:var(--${LEVEL[r.findings[0].severity]})`}, r.findings[0].title), r.findings.length > 1 ? h("span.soft", 0, ` and ${r.findings.length - 1} more`) : null] : h("span.soft", 0, r.status === "running" ? "Nothing so far" : "Healthy")),
         h("td.r", 0, secs(r.duration), h("div.meter", {style: `width:${r.duration / maxTime * 100}%;background:var(--step)`})),
@@ -112,6 +112,24 @@ const views = {
         h("select", {"aria-label": "Status", id: "st", onchange: e => { ui.status = e.target.value; fill(); }}, h("option", {value: ""}, "Any status"), Object.keys(STATUS).map(s => h("option", {value: s, selected: ui.status === s}, STATUS[s][1]))),
         h("label", 0, h("input", {type: "checkbox", id: "ev", checked: ui.evals, onchange: e => { ui.evals = e.target.checked; load(false); }}), "Include runs made by evals"), h("span.push"), compare),
         h("div.scroll", 0, h("table", 0, h("thead", 0, headRow), body))),
+    ];
+  },
+
+  usecases(d) {
+    if (!d.cases.length) return h("div.card.empty", 0, h("h1", 0, "No sample use cases here"), h("p.soft", 0, "They come with the sample data."), h("pre", 0, "agentvitals demo"));
+    const change = (a, b, show) => a === b || show(a) === show(b) ? show(b) : `${show(a)} → ${show(b)}`;
+    return [
+      head("Use cases", `${d.cases.length} sample agents, each with something to fix. The companies and numbers are made up.`),
+      h("div.cases", 0, d.cases.map(c => {
+        const isEval = c.kind === "eval", a = c.before, b = c.after, f = !isEval && a.findings[0];
+        const open = isEval ? "eval/" + a.id : "run/" + a.id, both = `${isEval ? "compare" : "diff"}/${a.id}/${b.id}`;
+        return h("section.card.case", 0, h("div", 0, h("h2", 0, c.title), h("p.soft.small", 0, isEval ? `${a.name} and ${b.name}` : c.agent)),
+          h("p", 0, c.story),
+          isEval ? stack(a.summary) : h("p.found" + (f ? "." + LEVEL[f.severity] : ""), 0, f ? [badge(f.rule, f.severity), f.title] : [h("span.badge.ok", 0, icon("ok")), "No problem, but slow and costly"]),
+          h("dl.facts", 0, h("dt", 0, "Shows"), h("dd", 0, c.lesson), h("dt", 0, "The fix"), h("dd", 0, c.fix),
+            isEval ? [h("dt", 0, "Passed"), h("dd", 0, change(a.summary.pass_rate, b.summary.pass_rate, pct))] : [h("dt", 0, "Cost"), h("dd", 0, change(a.cost, b.cost, money)), h("dt", 0, "Time"), h("dd", 0, change(a.duration, b.duration, secs))]),
+          h("div.go2", 0, h("a.button.main", {href: "#/" + open}, isEval ? "Open the eval" : "Open the run"), h("a.button", {href: "#/" + both}, "Compare with the fix")));
+      })),
     ];
   },
 
@@ -375,17 +393,17 @@ function draw(d) {
   $("main").replaceChildren(...[views[d.view](d)].flat().filter(Boolean));
   document.querySelectorAll("details.item").forEach(x => { x.open = open.has(x.dataset.id); });
   if (at) $(at)?.focus();
-  document.title = {run: d.run?.name, eval: d.eval?.name, evals: "Evals", runs: "Runs", diff: "Compare runs", compare: "Compare evals"}[d.view] + " · AgentVitals";
+  document.title = {run: d.run?.name, eval: d.eval?.name, evals: "Evals", runs: "Runs", usecases: "Use cases", diff: "Compare runs", compare: "Compare evals"}[d.view] + " · AgentVitals";
   if (d.db) $("db").textContent = d.db;
 }
 const live = on => $("live").replaceChildren(h("span.dot" + (on ? "" : ".off")), on ? "Live" : "Not running. Start it again with: agentvitals ui");
 
-let last = "", route = "";
+let last = "", route = "", demo = false;   // demo: this database holds the sample use cases
 async function load(fresh) {
-  const path = location.hash.slice(2) || "runs";
+  const path = location.hash.slice(2) || (demo ? "usecases" : "runs");
   if (fresh) { last = ""; route = path; Object.assign(ui, {span: null, lit: [], cause: null, tab: "timeline"}); pick.clear(); scrollTo(0, 0); }
-  const on = /^(eval|compare)/.test(path) ? "evals" : "runs";
-  if (fresh) $("nav").replaceChildren(...[["runs", "Runs"], ["evals", "Evals"]].map(([p, n]) => h("a" + (p === on ? ".on" : ""), {href: "#/" + p, "aria-current": p === on ? "page" : null}, icon(p), n)));
+  const on = /^(eval|compare)/.test(path) ? "evals" : path === "usecases" ? path : "runs";
+  if (fresh) $("nav").replaceChildren(...[demo && ["usecases", "Use cases"], ["runs", "Runs"], ["evals", "Evals"]].filter(Boolean).map(([p, n]) => h("a" + (p === on ? ".on" : ""), {href: "#/" + p, "aria-current": p === on ? "page" : null}, icon(p), n)));
   let text;
   try {
     const res = await fetch("/api/" + path + (path === "runs" && ui.evals ? "/all" : ""));
@@ -413,6 +431,6 @@ if (saved) {
   draw(saved);
 } else {
   addEventListener("hashchange", () => load(true));
-  load(true);
+  fetch("/api/usecases").then(r => r.json()).then(d => { demo = d.cases.length > 0; }).catch(() => {}).then(() => load(true));
   setInterval(() => { if (!document.hidden) load(false); }, 2000);
 }

@@ -121,6 +121,12 @@ td a:hover { text-decoration: underline; }
 .plot .x { grid-column: 2; display: flex; gap: 2px; margin-top: 5px; }
 .plot .x span { flex: 1; text-align: center; white-space: nowrap; overflow: visible; min-width: 0; }
 
+.cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 20px; }
+.case { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; margin: 0; }
+.case .found { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.case .found .badge { flex: none; }
+.case .go2 { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+
 .issue { display: grid; grid-template-columns: 30px 1fr auto; gap: 0 12px; align-items: center; width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 11px 20px; background: none; text-align: left; font-weight: 400; }
 .issue[aria-pressed=true] { background: var(--tint); }
 .badge { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--info-bg); color: var(--soft); }

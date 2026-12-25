@@ -19,7 +19,20 @@ pip install git+https://github.com/piyushsonawane07/agentvitals
 agentvitals demo
 ```
 
-This opens the web app with sample runs. The model in them is scripted, but the tracing, diagnosis, search and scoring are the real code.
+This opens the web app with eight sample use cases. The model and tools in them are scripted, but the tracing, diagnosis, guard and scoring are the real code. Most cases also have a second run with the problem fixed, so you can compare the two.
+
+| Use case | What goes wrong | What you see |
+| --- | --- | --- |
+| Customer support | Looks up the same order 8 times | Repeated calls and their cost, then a guard stopping them |
+| Travel booking | Says a flight is booked after 4 failed tries | Repeated failures behind a happy answer |
+| Sales data questions | A query times out and the answer is wrong | A hidden failure in a run that finished |
+| Reading invoices | Output is cut off partway through | Truncated output |
+| Fixing code | Keeps guessing while the prompt grows | Prompt growth, then a cost limit ending the run |
+| A team of agents | Researchers wait for each other | Nested and parallel agents on a timeline |
+| HR questions | Search finds nothing, so the model makes it up | An answer with no source behind it |
+| Answers from a handbook | 5 of 20 answers are wrong | Whether search or the model is to blame |
+
+![The use cases page](docs/usecases.png)
 
 ## Trace your agent
 

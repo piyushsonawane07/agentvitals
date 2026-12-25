@@ -41,14 +41,32 @@ def get(demo):
 def test_every_view(get, demo):
     runs = json.loads(get("/api/runs")[1])["runs"]
     evals = json.loads(get("/api/evals")[1])["evals"]
-    assert len(runs) == 20 and len(json.loads(get("/api/runs/all")[1])["runs"]) == 60
-    assert {r["findings"][0]["title"] for r in runs if r["findings"]} >= {"get_order was called 8 times with the same input", "issue_refund failed 4 times"}
+    assert len(runs) == 30 and len(json.loads(get("/api/runs/all")[1])["runs"]) == 70
+    assert {r["findings"][0]["title"] for r in runs if r["findings"]} >= {"get_order was called 8 times with the same input", "book_flight failed 4 times"}
     a, b = runs[0]["id"], runs[1]["id"]
     for path in (f"run/{a}", f"diff/{a}/{b}", f"eval/{evals[0]['id']}", f"compare/{evals[1]['id']}/{evals[0]['id']}"):
         assert get("/api/" + path)[0] == 200
         code, body, headers = get("/report/" + path)
         assert code == 200 and re.fullmatch(r'attachment; filename="agentvitals-[\w-]+\.html"', headers["Content-Disposition"])
         assert json.loads(re.search(r'type="application/json">(.*?)</script>', body, re.S)[1])["view"] == path.split("/")[0]
+
+
+def test_use_cases_each_show_their_problem_and_a_fix(get, tracer):
+    cases = {c["agent"]: c for c in json.loads(get("/api/usecases")[1])["cases"]}
+    rules = {k: [[f["rule"] for f in c[side]["findings"]] for side in ("before", "after")] for k, c in cases.items() if c["kind"] == "run"}
+    assert rules == {
+        "support-agent": [["loop", "context_growth"], ["stopped"]],
+        "travel-agent": [["retry_storm"], []],
+        "sales-analyst": [["hidden_error"], []],
+        "invoice-reader": [["truncated"], []],
+        "coding-agent": [["context_growth"], ["context_growth", "stopped"]],
+        "research-team": [[], []],
+        "hr-assistant": [["empty_retrieval"], []],
+    }
+    team = cases["research-team"]
+    assert team["after"]["duration"] < team["before"]["duration"] and team["after"]["cost"] < team["before"]["cost"]
+    assert cases["handbook"]["before"]["summary"]["pass_rate"] < cases["handbook"]["after"]["summary"]["pass_rate"]
+    assert view(tracer.store, ["usecases"])["cases"] == []  # your own database has none
 
 
 def test_bad_requests(get):
