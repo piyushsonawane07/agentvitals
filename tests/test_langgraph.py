@@ -2,6 +2,7 @@
 
 import asyncio
 import operator
+import sys
 from typing import Annotated, TypedDict
 
 import pytest
@@ -11,6 +12,7 @@ from langchain_core.documents import Document  # noqa: E402
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel  # noqa: E402
 from langchain_core.messages import AIMessage  # noqa: E402
 from langchain_core.retrievers import BaseRetriever  # noqa: E402
+from langchain_core.runnables import RunnableConfig  # noqa: E402
 from langchain_core.tools import tool  # noqa: E402
 from langgraph.graph import END, START, MessagesState, StateGraph  # noqa: E402
 from langgraph.prebuilt import ToolNode, tools_condition  # noqa: E402
@@ -28,7 +30,7 @@ def ai(text="", call=None, **usage):
     )
 
 
-def agent(replies, fail=False):
+def agent(replies, fail=False, pass_config=False):
     @tool
     def lookup(q: str) -> str:
         """Look up."""
@@ -38,7 +40,11 @@ def agent(replies, fail=False):
 
     model = GenericFakeChatModel(messages=iter(replies))
     g = StateGraph(MessagesState)
-    g.add_node("agent", lambda s: {"messages": [model.invoke(s["messages"])]})
+
+    def think(state, config: RunnableConfig):
+        return {"messages": [model.invoke(state["messages"], config if pass_config else None)]}
+
+    g.add_node("agent", think)
     g.add_node("tools", ToolNode([lookup], handle_tool_errors=True))
     g.add_edge(START, "agent")
     g.add_conditional_edges("agent", tools_condition)
@@ -62,8 +68,10 @@ def test_agent_graph(tracer, only_run):
     assert run["cost"] == pytest.approx((160 * 2 + 40 * 0.1 + 20 * 10) / 1e6)
 
 
-def test_async_graph(tracer, only_run):
-    graph = agent([ai(call="lookup"), ai("done")])
+# Before Python 3.11, async LangGraph can't hand callbacks to a model on its own. See the README.
+@pytest.mark.parametrize("pass_config", [True, False] if sys.version_info >= (3, 11) else [True])
+def test_async_graph(tracer, only_run, pass_config):
+    graph = agent([ai(call="lookup"), ai("done")], pass_config=pass_config)
     asyncio.run(graph.ainvoke(ASK, config={"callbacks": [AgentVitals(tracer=tracer)]}))
     assert len(only_run()["spans"]) == 6
 

@@ -104,12 +104,14 @@ class Store:
         if ref == "latest":
             rows = self._exec(f"SELECT id FROM {table} ORDER BY {order} DESC, rowid DESC LIMIT 1")
         else:
+            # A full id, then the newest with that name, then the start of an id. Names go before
+            # partial ids because a short name such as "b" also starts many ids.
             rows = self._exec(f"SELECT id FROM {table} WHERE id=?", [ref]) or self._exec(
-                f"SELECT id FROM {table} WHERE substr(id, 1, ?)=? LIMIT 2", [len(ref), ref]
+                f"SELECT id FROM {table} WHERE name=? ORDER BY {order} DESC, rowid DESC LIMIT 1", [ref]
             )
-            if not rows:  # the newest with that name
+            if not rows and len(ref) >= 4:
                 rows = self._exec(
-                    f"SELECT id FROM {table} WHERE name=? ORDER BY {order} DESC, rowid DESC LIMIT 1", [ref]
+                    f"SELECT id FROM {table} WHERE substr(id, 1, ?)=? LIMIT 2", [len(ref), ref]
                 )
             if len(rows) > 1:
                 raise NotFound(f"{ref!r} matches more than one, use more characters")

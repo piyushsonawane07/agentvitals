@@ -111,8 +111,9 @@ def test_refs(tracer):
     s = tracer.store
     assert s.run("latest")["name"] == s.run("b")["name"] == "b"
     assert s.run(s.run("a")["id"][:8])["name"] == "a"
-    with pytest.raises(NotFound):
-        s.run("%")
+    for bad in ("%", s.run("a")["id"][:3]):
+        with pytest.raises(NotFound):
+            s.run(bad)
     s.delete_run("a")
     assert len(s.runs()) == 1
 

@@ -150,6 +150,7 @@ Prompts and outputs stay in `~/.agentvitals/traces.db` on your machine. API keys
 
 - `client.messages.stream()` in the Anthropic SDK isn't traced yet. Use `create(..., stream=True)`.
 - OpenAI only reports tokens for a streamed chat if you ask with `stream_options={"include_usage": True}`.
+- On Python 3.10, async LangGraph nodes must pass their `config` on, as in `model.ainvoke(messages, config)`, or model calls are missed. LangGraph does this by itself from Python 3.11.
 - A guard can overshoot by the call in progress, and by calls running in parallel with it.
 - Loops are only found when the input repeats exactly.
 
